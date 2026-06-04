@@ -1,0 +1,953 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electoral Comparator - Assam Assembly Elections 2021 vs 2026</title>
+    
+    <!-- Google Fonts: Outfit for headers, Inter for UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #060913;
+            --bg-panel: rgba(13, 19, 35, 0.75);
+            --border-panel: rgba(255, 255, 255, 0.06);
+            --border-card: rgba(255, 255, 255, 0.04);
+            
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-dim: #6b7280;
+            
+            --accent-blue: #19aaed;
+            --accent-orange: #ff944d;
+            --accent-green: #10b981;
+            
+            --font-header: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.5;
+            padding: 1.5rem;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(at 20% 10%, rgba(25, 170, 237, 0.05) 0px, transparent 50%),
+                radial-gradient(at 80% 90%, rgba(255, 148, 77, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.01);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* Glass Panel Styling */
+        .glass-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-panel);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 1.25rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        /* Header Grid */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-wrapper i {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-wrapper h1 {
+            font-family: var(--font-header);
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-wrapper p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Nav action button */
+        .nav-action-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-panel);
+            color: var(--text-main);
+            padding: 8px 16px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.25s ease;
+            font-family: var(--font-body);
+            letter-spacing: 0.2px;
+        }
+
+        .nav-action-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Footer note */
+        .footer-note {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            margin-top: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 0.75rem;
+        }
+
+        /* Nav back button */
+        .back-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-panel);
+            color: var(--text-main);
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Selector Module */
+        .selector-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 1.5rem;
+        }
+
+        .selector-box {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 250px;
+            flex-grow: 1;
+        }
+
+        .selector-box label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .selector-box select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-panel);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.25s ease;
+        }
+
+        .selector-box select:focus {
+            border-color: rgba(25, 170, 237, 0.4);
+        }
+
+        /* Comparison Display Grid */
+        .comparator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .comparator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Candidate comparator cards styling */
+        .comparator-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            position: relative;
+        }
+
+        .card-header-badge {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            font-family: var(--font-header);
+            font-size: 1.1rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-panel);
+            border-radius: 6px;
+        }
+
+        .card-title {
+            font-family: var(--font-header);
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .card-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: -4px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            gap: 8px;
+        }
+
+        .candidate-box {
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .candidate-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .candidate-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: var(--font-header);
+        }
+
+        .candidate-votes-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            margin-top: 2px;
+        }
+
+        /* Vote Share visual progress bar */
+        .vote-share-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .vote-share-bar-track {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 3px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .vote-share-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .margin-hero-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-panel);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .margin-hero-box label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .margin-hero-box .val {
+            font-family: var(--font-header);
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--accent-green);
+        }
+
+        .margin-hero-box .sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Tabular comparison Grid */
+        .comparison-table-panel h2 {
+            font-family: var(--font-header);
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .table-search-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            flex-grow: 1;
+        }
+
+        .search-input-wrapper i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+            font-size: 0.82rem;
+        }
+
+        .search-input-wrapper input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-panel);
+            border-radius: 6px;
+            padding: 6px 10px 6px 30px;
+            color: var(--text-main);
+            font-size: 0.8rem;
+            outline: none;
+            transition: border-color 0.25s ease;
+        }
+
+        .search-input-wrapper input:focus {
+            border-color: rgba(25, 170, 237, 0.4);
+        }
+
+        .table-container {
+            max-height: 380px;
+            overflow-y: auto;
+            border: 1px solid var(--border-panel);
+            border-radius: 10px;
+        }
+
+        table.comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            text-align: left;
+        }
+
+        table.comparison-table th, table.comparison-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        table.comparison-table th {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-muted);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        table.comparison-table tbody tr {
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        table.comparison-table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Swing indicator badges */
+        .swing-badge {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+
+        .swing-badge.positive {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .swing-badge.negative {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .swing-badge.neutral {
+            background-color: rgba(156, 163, 175, 0.15);
+            color: #9ca3af;
+            border: 1px solid rgba(156, 163, 175, 0.3);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+
+        .badge-bjp { background-color: rgba(255, 148, 77, 0.15); color: #ff944d; border: 1px solid rgba(255, 148, 77, 0.3); }
+        .badge-inc { background-color: rgba(25, 170, 237, 0.15); color: #19aaed; border: 1px solid rgba(25, 170, 237, 0.3); }
+        .badge-bopf { background-color: rgba(77, 115, 174, 0.15); color: #8cb4f5; border: 1px solid rgba(77, 115, 174, 0.3); }
+        .badge-agp { background-color: rgba(59, 2, 201, 0.15); color: #8e66ff; border: 1px solid rgba(59, 2, 201, 0.3); }
+        .badge-aiudf { background-color: rgba(138, 179, 197, 0.15); color: #8ab3c5; border: 1px solid rgba(138, 179, 197, 0.3); }
+        .badge-rjrd { background-color: rgba(99, 235, 139, 0.15); color: #63eb8b; border: 1px solid rgba(99, 235, 139, 0.3); }
+        .badge-aitc { background-color: rgba(174, 190, 223, 0.15); color: #aebedf; border: 1px solid rgba(174, 190, 223, 0.3); }
+        .badge-other { background-color: rgba(107, 114, 128, 0.15); color: #9ca3af; border: 1px solid rgba(107, 114, 128, 0.3); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- HEADER GRID -->
+        <div class="glass-panel header-section">
+            <div class="brand-wrapper">
+                <i class="fa-solid fa-code-compare"></i>
+                <div>
+                    <h1>DETAILED CONSTITUENCY COMPARATOR</h1>
+                    <p>Side-by-side electoral diagnostics: May 2021 vs May 2026 State Assembly Elections</p>
+                </div>
+            </div>
+            
+            <a href="index.html" class="nav-action-btn" id="btn-back-dashboard"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+        </div>
+
+        <!-- SELECTOR CRADLE -->
+        <div class="glass-panel selector-panel">
+            <div class="selector-box">
+                <label><i class="fa-solid fa-square-poll-vertical"></i> Select 2026 Assembly Constituency</label>
+                <select id="select-2026" onchange="onSelect2026Changed()">
+                    <!-- Populated by JS -->
+                </select>
+            </div>
+            
+            <div style="font-size: 1.5rem; color: var(--text-dim); display:flex; align-items:center; justify-content:center; padding-top:12px;">
+                <i class="fa-solid fa-circle-arrow-right"></i>
+            </div>
+            
+            <div class="selector-box">
+                <label><i class="fa-solid fa-history"></i> Compare with 2021 Assembly Constituency</label>
+                <select id="select-2021" onchange="onSelect2021Changed()">
+                    <!-- Populated by JS -->
+                </select>
+            </div>
+        </div>
+
+        <!-- COMPARATIVE DISPLAY MODULE -->
+        <div class="comparator-grid">
+            
+            <!-- LEFT PANEL: 2021 ELECTION -->
+            <div class="glass-panel comparator-card">
+                <div class="card-header-badge">2021</div>
+                
+                <div class="card-title" id="title-2021">RATABARI</div>
+                <div class="card-subtitle">
+                    <span>AC No: <strong id="acno-2021">1</strong></span>
+                    <span>&bull;</span>
+                    <span id="boundary-status" style="color: var(--accent-orange); font-weight:700;"><i class="fa-solid fa-circle-info"></i> Pre-Delimitation Boundary</span>
+                </div>
+
+                <!-- Winner Card -->
+                <div class="candidate-box">
+                    <div class="candidate-title" style="color:#ff944d;"><i class="fa-solid fa-trophy"></i> Winner Candidate</div>
+                    <div class="candidate-name" id="winner-name-2021">Bijoy Malakar</div>
+                    <div class="candidate-votes-row">
+                        <span>Party: <span class="badge badge-bjp" id="winner-party-2021">BJP</span></span>
+                        <span>Votes: <strong id="winner-votes-2021">84,711</strong></span>
+                    </div>
+                    <div class="vote-share-container">
+                        <div class="candidate-votes-row" style="font-size: 0.72rem; color: var(--text-muted); font-weight:600;">
+                            <span>Vote Share</span>
+                            <span id="winner-pct-2021">61.92%</span>
+                        </div>
+                        <div class="vote-share-bar-track">
+                            <div class="vote-share-bar-fill" id="winner-bar-2021" style="width: 61.92%; background-color:#ff944d;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Runner-up Card -->
+                <div class="candidate-box">
+                    <div class="candidate-title"><i class="fa-solid fa-person-running"></i> Runner-up Candidate</div>
+                    <div class="candidate-name" id="runner-name-2021">Sambhu Sing Mallah</div>
+                    <div class="candidate-votes-row">
+                        <span>Party: <span class="badge badge-inc" id="runner-party-2021">INC</span></span>
+                        <span>Votes: <strong id="runner-votes-2021">48,490</strong></span>
+                    </div>
+                    <div class="vote-share-container">
+                        <div class="candidate-votes-row" style="font-size: 0.72rem; color: var(--text-muted); font-weight:600;">
+                            <span>Vote Share</span>
+                            <span id="runner-pct-2021">35.44%</span>
+                        </div>
+                        <div class="vote-share-bar-track">
+                            <div class="vote-share-bar-fill" id="runner-bar-2021" style="width: 35.44%; background-color:#19aaed;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Margin metrics -->
+                <div class="margin-hero-box">
+                    <label>Victory Margin</label>
+                    <div class="val" id="margin-val-2021">36,221</div>
+                    <div class="sub" id="margin-sub-2021">26.48% vote gap</div>
+                    <div class="field" style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px; display:flex; justify-content:space-between; width:100%; border-top:1px solid rgba(255,255,255,0.04); padding-top:4px;">
+                        <span>Total Valid Votes:</span>
+                        <strong id="total-votes-2021">136,807</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: 2026 ELECTION -->
+            <div class="glass-panel comparator-card">
+                <div class="card-header-badge">2026</div>
+                
+                <div class="card-title" id="title-2026">GOSSAIGAON</div>
+                <div class="card-subtitle">
+                    <span>AC No: <strong id="acno-2026">1</strong></span>
+                    <span>&bull;</span>
+                    <span id="region-2026">Bodoland BTR</span>
+                    <span>&bull;</span>
+                    <span id="district-2026">Kokrajhar</span>
+                </div>
+
+                <!-- Winner Card -->
+                <div class="candidate-box">
+                    <div class="candidate-title" style="color:#ff944d;"><i class="fa-solid fa-trophy"></i> Winner Candidate</div>
+                    <div class="candidate-name" id="winner-name-2026">Sabharam Basumatary</div>
+                    <div class="candidate-votes-row">
+                        <span>Party: <span class="badge badge-bopf" id="winner-party-2026">BPF</span></span>
+                        <span>Votes: <strong id="winner-votes-2026">44,394</strong></span>
+                    </div>
+                    <div class="vote-share-container">
+                        <div class="candidate-votes-row" style="font-size: 0.72rem; color: var(--text-muted); font-weight:600;">
+                            <span>Vote Share</span>
+                            <span id="winner-pct-2026">44.35%</span>
+                        </div>
+                        <div class="vote-share-bar-track">
+                            <div class="vote-share-bar-fill" id="winner-bar-2026" style="width: 44.35%; background-color:#8cb4f5;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Runner-up Card -->
+                <div class="candidate-box">
+                    <div class="candidate-title"><i class="fa-solid fa-person-running"></i> Runner-up Candidate</div>
+                    <div class="candidate-name" id="runner-name-2026">Phedricson Hansdak</div>
+                    <div class="candidate-votes-row">
+                        <span>Party: <span class="badge badge-other" id="runner-party-2026">JMM</span></span>
+                        <span>Votes: <strong id="runner-votes-2026">21,417</strong></span>
+                    </div>
+                    <div class="vote-share-container">
+                        <div class="candidate-votes-row" style="font-size: 0.72rem; color: var(--text-muted); font-weight:600;">
+                            <span>Vote Share</span>
+                            <span id="runner-pct-2026">21.40%</span>
+                        </div>
+                        <div class="vote-share-bar-track">
+                            <div class="vote-share-bar-fill" id="runner-bar-2026" style="width: 21.40%; background-color:#9ca3af;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Margin metrics -->
+                <div class="margin-hero-box">
+                    <label>Victory Margin</label>
+                    <div class="val" id="margin-val-2026">22,977</div>
+                    <div class="sub" id="margin-sub-2026">22.95% vote gap</div>
+                    <div class="field" style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px; display:flex; justify-content:space-between; width:100%; border-top:1px solid rgba(255,255,255,0.04); padding-top:4px;">
+                        <span>Total Valid Votes:</span>
+                        <strong id="total-votes-2026">100,099</strong>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- FULL TABLE ANALYSIS PANEL -->
+        <div class="glass-panel comparison-table-panel">
+            <h2><i class="fa-solid fa-table-list"></i> Full 126-Constituency Swing Analysis</h2>
+            
+            <div class="table-search-bar">
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="grid-search" placeholder="Filter list by constituency name, candidate, district..." onkeyup="filterComparisonGrid()">
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="comparison-table" id="comparison-grid">
+                    <thead>
+                        <tr>
+                            <th>AC No</th>
+                            <th>Constituency</th>
+                            <th>District (2026)</th>
+                            <th>2021 Representative</th>
+                            <th>2021 Party</th>
+                            <th>2021 Margin %</th>
+                            <th>2026 Representative</th>
+                            <th>2026 Party</th>
+                            <th>2026 Margin %</th>
+                            <th>Margin Swing</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparison-tbody">
+                        <!-- Filled by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            Detailed Comparison Portal - Assam assembly Delimitation Comparison Study. Made using Wikipedia ECI May 2026 detailed dataset.
+        </div>
+
+    </div>
+
+    <!-- jQuery -->
+    <script src="./Election_files/jquery.min.js"></script>
+    <!-- Comparison Data -->
+    <script src="./comparison_data.js" type="text/javascript"></script>
+    
+    <script>
+        $(document).ready(function() {
+            populateDropdowns();
+            buildComparisonTable();
+            
+            // Set Gossaigaon (2026 AC 1) as default selection
+            $('#select-2026').val(1).change();
+        });
+
+        // Populate Constituency Selection Dropdowns
+        function populateDropdowns() {
+            var select2026 = $('#select-2026');
+            var select2021 = $('#select-2021');
+            
+            select2026.empty();
+            select2021.empty();
+
+            // Sort 2026 results by ac_no
+            var sorted2026 = [...COMPARISON_DATA.results2026].sort((a,b) => a.ac_no - b.ac_no);
+            sorted2026.forEach(function(c) {
+                select2026.append(`<option value="${c.ac_no}">AC ${c.ac_no}: ${c.ac_name} (${c.district})</option>`);
+            });
+
+            // Sort 2021 results by ac_no
+            var sorted2021 = [...COMPARISON_DATA.results2021].sort((a,b) => a.ac_no - b.ac_no);
+            sorted2021.forEach(function(c) {
+                select2021.append(`<option value="${c.ac_no}">AC ${c.ac_no}: ${c.raw_ac_name}</option>`);
+            });
+        }
+
+        // Handle 2026 selection changes
+        function onSelect2026Changed() {
+            var acNo2026 = parseInt($('#select-2026').val(), 10);
+            var c2026 = COMPARISON_DATA.results2026.find(d => d.ac_no === acNo2026);
+            
+            if (c2026) {
+                updateCard2026(c2026);
+                
+                // Find and select corresponding 2021 constituency
+                var acNo2021 = COMPARISON_DATA.mappings[acNo2026];
+                if (acNo2021) {
+                    $('#select-2021').val(acNo2021);
+                    var c2021 = COMPARISON_DATA.results2021.find(d => d.ac_no === acNo2021);
+                    if (c2021) {
+                        updateCard2021(c2021, true); // matched boundary
+                    }
+                } else {
+                    // No direct match (delimitation mismatch)
+                    // Auto-select nearest name or keep previous
+                    var bestMatch = findNearest2021NameMatch(c2026.ac_name);
+                    if (bestMatch) {
+                        $('#select-2021').val(bestMatch.ac_no);
+                        updateCard2021(bestMatch, false); // boundary shifted
+                    }
+                }
+            }
+        }
+
+        // Handle manual override of 2021 selection
+        function onSelect2021Changed() {
+            var acNo2021 = parseInt($('#select-2021').val(), 10);
+            var c2021 = COMPARISON_DATA.results2021.find(d => d.ac_no === acNo2021);
+            
+            if (c2021) {
+                // Check if this manual selection is the mapped one
+                var acNo2026 = parseInt($('#select-2026').val(), 10);
+                var isMapped = (COMPARISON_DATA.mappings[acNo2026] === acNo2021);
+                updateCard2021(c2021, isMapped);
+            }
+        }
+
+        // Find nearest name match for redrawn seats
+        function findNearest2021NameMatch(name2026) {
+            // Remove space/hyphens
+            var norm2026 = name2026.replace(/[\s\-\–\—]+/g, '').toUpperCase();
+            
+            // Try exact normalized
+            var match = COMPARISON_DATA.results2021.find(d => d.ac_name.replace(/[\s\-\–\—]+/g, '').toUpperCase() === norm2026);
+            if (match) return match;
+            
+            // Try substring matching
+            match = COMPARISON_DATA.results2021.find(d => d.ac_name.includes(name2026) || name2026.includes(d.ac_name));
+            if (match) return match;
+            
+            return null;
+        }
+
+        // Update Card 2026 display elements
+        function updateCard2026(c) {
+            $('#title-2026').text(c.ac_name);
+            $('#acno-2026').text(c.ac_no);
+            $('#region-2026').text(c.district || 'N/A');
+            $('#district-2026').text(c.district);
+            
+            $('#winner-name-2026').text(c.winner_candidate);
+            
+            var pColor = COMPARISON_DATA.partyColors[c.winner_party] || '#9ca3af';
+            
+            // Update winner party badge style
+            var pClass = 'badge-' + c.winner_party.toLowerCase();
+            $('#winner-party-2026').attr('class', 'badge ' + pClass).text(c.winner_party);
+            $('#winner-votes-2026').text(c.winner_votes.toLocaleString());
+            $('#winner-pct-2026').text(c.winner_pct + '%');
+            $('#winner-bar-2026').css({'width': c.winner_pct + '%', 'background-color': pColor});
+
+            $('#runner-name-2026').text(c.runnerup_candidate);
+            var rpColor = COMPARISON_DATA.partyColors[c.runnerup_party] || '#6b7280';
+            var rpClass = 'badge-' + c.runnerup_party.toLowerCase();
+            if (['BJP','INC','BOPF','AGP','AIUDF','RJRD','AITC'].indexOf(c.runnerup_party) === -1) {
+                rpClass = 'badge-other';
+            }
+            $('#runner-party-2026').attr('class', 'badge ' + rpClass).text(c.runnerup_party);
+            $('#runner-votes-2026').text(c.runnerup_votes.toLocaleString());
+            $('#runner-pct-2026').text(c.runnerup_pct + '%');
+            $('#runner-bar-2026').css({'width': c.runnerup_pct + '%', 'background-color': rpColor});
+
+            $('#margin-val-2026').text(c.margin.toLocaleString()).css('color', pColor);
+            $('#margin-sub-2026').text(c.margin_pct + '% vote gap');
+            $('#total-votes-2026').text(c.total_votes.toLocaleString());
+        }
+
+        // Update Card 2021 display elements
+        function updateCard2021(c, isMapped) {
+            $('#title-2021').text(c.raw_ac_name);
+            $('#acno-2021').text(c.ac_no);
+            
+            if (isMapped) {
+                $('#boundary-status').html('<i class="fa-solid fa-circle-check" style="color:#10b981;"></i> Matched Constituency').css('color', '#10b981');
+            } else {
+                $('#boundary-status').html('<i class="fa-solid fa-circle-info" style="color:#ff944d;"></i> Redrawn / Shifted Boundary').css('color', '#ff944d');
+            }
+            
+            $('#winner-name-2021').text(c.winner_candidate);
+            var pColor = COMPARISON_DATA.partyColors[c.winner_party] || '#9ca3af';
+            var pClass = 'badge-' + c.winner_party.toLowerCase();
+            $('#winner-party-2021').attr('class', 'badge ' + pClass).text(c.winner_party);
+            $('#winner-votes-2021').text(c.winner_votes.toLocaleString());
+            $('#winner-pct-2021').text(c.winner_pct + '%');
+            $('#winner-bar-2021').css({'width': c.winner_pct + '%', 'background-color': pColor});
+
+            $('#runner-name-2021').text(c.runnerup_candidate);
+            var rpColor = COMPARISON_DATA.partyColors[c.runnerup_party] || '#6b7280';
+            var rpClass = 'badge-' + c.runnerup_party.toLowerCase();
+            if (['BJP','INC','BOPF','AGP','AIUDF','RJRD','AITC'].indexOf(c.runnerup_party) === -1) {
+                rpClass = 'badge-other';
+            }
+            $('#runner-party-2021').attr('class', 'badge ' + rpClass).text(c.runnerup_party);
+            $('#runner-votes-2021').text(c.runnerup_votes.toLocaleString());
+            $('#runner-pct-2021').text(c.runnerup_pct + '%');
+            $('#runner-bar-2021').css({'width': c.runnerup_pct + '%', 'background-color': rpColor});
+
+            $('#margin-val-2021').text(c.margin.toLocaleString()).css('color', pColor);
+            
+            var totalVotesVal = Math.round(c.winner_votes / (c.winner_pct / 100));
+            $('#margin-sub-2021').text(c.margin_pct + '% vote gap');
+            $('#total-votes-2021').text(totalVotesVal.toLocaleString());
+        }
+
+        // Build side-by-side matches grid table
+        function buildComparisonTable() {
+            var tbody = $('#comparison-tbody');
+            tbody.empty();
+
+            var sorted2026 = [...COMPARISON_DATA.results2026].sort((a,b) => a.ac_no - b.ac_no);
+            
+            sorted2026.forEach(function(c26) {
+                var acNo21 = COMPARISON_DATA.mappings[c26.ac_no];
+                var c21 = acNo21 ? COMPARISON_DATA.results2021.find(d => d.ac_no === acNo21) : null;
+                
+                // Fallback for shifted names to display close comparisons
+                var statusText = 'Matched';
+                var statusClass = 'swing-badge positive';
+                
+                if (!c21) {
+                    c21 = findNearest2021NameMatch(c26.ac_name);
+                    statusText = 'Redrawn';
+                    statusClass = 'swing-badge negative';
+                }
+
+                var c21Rep = c21 ? c21.winner_candidate : 'N/A';
+                var c21Party = c21 ? c21.winner_party : 'N/A';
+                var c21Margin = c21 ? c21.margin_pct.toFixed(2) + '%' : 'N/A';
+                
+                var c26Rep = c26.winner_candidate;
+                var c26Party = c26.winner_party;
+                var c26Margin = c26.margin_pct.toFixed(2) + '%';
+                
+                // Calculate Margin Swing
+                var swingHtml = 'N/A';
+                if (c21 && c26.margin_pct) {
+                    var swing = c26.margin_pct - c21.margin_pct;
+                    var swingSign = swing >= 0 ? '+' : '';
+                    var swingClass = swing >= 0 ? 'swing-badge positive' : 'swing-badge negative';
+                    
+                    // If party changed, we label it as seat flipped!
+                    if (c21.winner_party !== c26.winner_party) {
+                        swingHtml = `<span class="swing-badge negative" style="font-weight:700;"><i class="fa-solid fa-right-left"></i> FLIPPED</span>`;
+                    } else {
+                        swingHtml = `<span class="${swingClass}">${swingSign}${swing.toFixed(2)}%</span>`;
+                    }
+                }
+
+                var c21PartyBadge = c21 ? `<span class="badge badge-${c21.winner_party.toLowerCase()}">${c21.winner_party}</span>` : 'N/A';
+                var c26PartyBadge = `<span class="badge badge-${c26.winner_party.toLowerCase()}">${c26.winner_party}</span>`;
+
+                var row = `
+                    <tr onclick="focusComparePair(${c26.ac_no}, ${c21 ? c21.ac_no : 'null'})">
+                        <td style="font-weight:700;">AC ${c26.ac_no}</td>
+                        <td style="font-weight:700;">${c26.ac_name}</td>
+                        <td>${c26.district}</td>
+                        <td>${c21Rep}</td>
+                        <td>${c21PartyBadge}</td>
+                        <td>${c21Margin}</td>
+                        <td>${c26Rep}</td>
+                        <td>${c26PartyBadge}</td>
+                        <td>${c26Margin}</td>
+                        <td>${swingHtml}</td>
+                        <td><span class="${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+                tbody.append(row);
+            });
+        }
+
+        // Focus comparison dropdown selectors on row click
+        function focusComparePair(acNo26, acNo21) {
+            $('#select-2026').val(acNo26).change();
+            if (acNo21) {
+                $('#select-2021').val(acNo21);
+                var c2021 = COMPARISON_DATA.results2021.find(d => d.ac_no === acNo21);
+            var isMapped = (COMPARISON_DATA.mappings[acNo26] === acNo21);
+                updateCard2021(c2021, isMapped);
+            }
+            // Scroll up to view the comparator cards
+            window.scrollTo({ top: $('#select-2026').offset().top - 20, behavior: 'smooth' });
+        }
+
+        // Filter Comparison Grid List
+        function filterComparisonGrid() {
+            var val = $('#grid-search').val().toLowerCase();
+            $('#comparison-tbody tr').each(function() {
+                var rowText = $(this).text().toLowerCase();
+                if (rowText.indexOf(val) !== -1) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+

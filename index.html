@@ -1,0 +1,1716 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assam Assembly Election Dashboard - Infographics Portal</title>
+    
+    <!-- Google Fonts: Outfit for headers, Inter for UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="./Election_files/leaflet.css">
+    
+    <style>
+        :root {
+            --bg-main: #060913;
+            --bg-panel: rgba(13, 19, 35, 0.75);
+            --border-panel: rgba(255, 255, 255, 0.06);
+            --border-card: rgba(255, 255, 255, 0.04);
+            
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-dim: #6b7280;
+            
+            --accent-blue: #19aaed;
+            --accent-orange: #ff944d;
+            --accent-green: #10b981;
+            
+            --font-header: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.5;
+            padding: 1.5rem;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(25, 170, 237, 0.05) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(255, 148, 77, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.01);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Core Layout Grid */
+        .dashboard-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* Premium Glass Panel Wrapper */
+        .glass-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-panel);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 1.25rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            transition: border-color 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.09);
+        }
+
+        /* Top Header Grid */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand i {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand h1 {
+            font-family: var(--font-header);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Nav action button */
+        .nav-action-btn {
+            background: rgba(25, 170, 237, 0.08);
+            border: 1px solid rgba(25, 170, 237, 0.25);
+            color: var(--accent-blue);
+            padding: 8px 16px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.25s ease;
+            font-family: var(--font-body);
+            letter-spacing: 0.2px;
+        }
+
+        .nav-action-btn:hover {
+            background: rgba(25, 170, 237, 0.15);
+            border-color: rgba(25, 170, 237, 0.45);
+            box-shadow: 0 0 16px rgba(25, 170, 237, 0.12);
+        }
+
+        /* Modern Toggle Switch Style */
+        .toggle-group {
+            display: flex;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-panel);
+            border-radius: 8px;
+            padding: 3px;
+        }
+
+        .toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: var(--font-body);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .toggle-btn.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-btn:hover:not(.active) {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Parliament seating chart */
+        .seating-chart-container {
+            margin-top: 0.25rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .seating-bar-wrapper {
+            position: relative;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .seating-segment {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #ffffff;
+            transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .seating-segment.nda {
+            background: linear-gradient(90deg, #ff944d, #e06e24);
+        }
+
+        .seating-segment.opp {
+            background: linear-gradient(90deg, #19aaed, #0d7fba);
+        }
+
+        .seating-segment.other {
+            background: linear-gradient(90deg, #6b7280, #4b5563);
+        }
+
+        .majority-marker {
+            position: absolute;
+            left: 50.8%; /* 64/126 = 50.79% */
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #ffffff;
+            z-index: 5;
+            box-shadow: 0 0 8px #ffffff;
+        }
+
+        .majority-label {
+            position: absolute;
+            left: 50.8%;
+            top: -24px;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: rgba(13, 19, 35, 0.9);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        /* 3-Column Stats Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            padding: 0.85rem 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, 0.025);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .stat-card label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: var(--font-header);
+        }
+
+        .stat-card .sub {
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Main Workspace Split Grid */
+        .main-workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Left Workspace: Map Section */
+        .map-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .map-panel {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-card);
+        }
+
+        #map-container {
+            height: 480px;
+            width: 100%;
+            background: #080c14;
+        }
+
+        /* Map Legend Overlay */
+        .map-legend-overlay {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            background: rgba(13, 19, 35, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border-radius: 8px;
+            padding: 8px 12px;
+            z-index: 1000;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .legend-color {
+            width: 11px;
+            height: 11px;
+            border-radius: 2px;
+        }
+
+        /* Floating Overlays for Map Control */
+        .map-controls-floating {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 1000;
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Leaflet popups customization */
+        .leaflet-popup-content-wrapper {
+            background: rgba(9, 13, 22, 0.95) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            color: var(--text-main) !important;
+            border-radius: 12px !important;
+            backdrop-filter: blur(8px) !important;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6) !important;
+        }
+        
+        .leaflet-popup-tip {
+            background: rgba(9, 13, 22, 0.95) !important;
+            border-left: 1px solid rgba(255, 255, 255, 0.15) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+        }
+
+        .popup-card {
+            padding: 2px;
+            font-family: var(--font-body);
+        }
+
+        .popup-card h3 {
+            font-family: var(--font-header);
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 4px;
+        }
+
+        .popup-card .field {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            margin-bottom: 2px;
+            gap: 12px;
+        }
+
+        .popup-card .field label {
+            color: var(--text-muted);
+        }
+
+        .popup-card .field span {
+            font-weight: 600;
+        }
+
+        /* Right Workspace: Charts & Results Grid */
+        .visual-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Sub-charts inside panel */
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header h2 {
+            font-family: var(--font-header);
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 640px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-wrapper {
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chart-wrapper h3 {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            align-self: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .tab-header {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 4px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: var(--font-body);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn.active {
+            color: var(--text-main);
+            border-bottom-color: var(--accent-blue);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Constituency results visual table styling */
+        .filter-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex-grow: 1;
+            min-width: 150px;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-card);
+            border-radius: 6px;
+            padding: 6px 10px 6px 30px;
+            color: var(--text-main);
+            font-size: 0.8rem;
+            outline: none;
+            transition: border-color 0.25s ease;
+        }
+
+        .search-wrapper input:focus {
+            border-color: rgba(25, 170, 237, 0.4);
+        }
+
+        .filter-wrapper select {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-card);
+            border-radius: 6px;
+            padding: 6px 10px;
+            color: var(--text-main);
+            font-size: 0.8rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .filter-wrapper select:focus {
+            border-color: rgba(25, 170, 237, 0.4);
+        }
+
+        .table-container {
+            max-height: 280px;
+            overflow-y: auto;
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+        }
+
+        table.results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            text-align: left;
+        }
+
+        table.results-table th, table.results-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        table.results-table th {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-muted);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        table.results-table tbody tr {
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        table.results-table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Infographic Margin Progress Bar inside table */
+        .margin-bar-container {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .margin-bar-pct {
+            font-weight: 700;
+            font-family: var(--font-header);
+            min-width: 42px;
+        }
+
+        .margin-bar-track {
+            flex-grow: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            overflow: hidden;
+            max-width: 70px;
+        }
+
+        .margin-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        .margin-bar-votes {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        /* Regional Sweep Card Grid */
+        .region-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 0.75rem;
+            max-height: 330px;
+            overflow-y: auto;
+            padding: 2px;
+        }
+
+        .region-card {
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .region-card h4 {
+            font-family: var(--font-header);
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+            padding-bottom: 4px;
+        }
+
+        .region-card p {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .region-breakdown {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        /* Featured Contests Widgets (Cliffhangers & Landslides) */
+        .featured-contests-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            max-height: 330px;
+            overflow-y: auto;
+            padding: 2px;
+        }
+
+        @media (max-width: 640px) {
+            .featured-contests-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .contest-category {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .contest-category h3 {
+            font-family: var(--font-header);
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            padding-bottom: 4px;
+            margin-bottom: 2px;
+        }
+
+        .contest-card {
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .contest-card:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .contest-card-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .contest-card-details {
+            font-size: 0.72rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .contest-card-margin {
+            font-family: var(--font-header);
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Banner Style */
+        #map-banner {
+            background: rgba(255, 148, 77, 0.08);
+            border: 1px solid rgba(255, 148, 77, 0.25);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--accent-orange);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            margin-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 0.75rem;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+
+        .badge-bjp { background-color: rgba(255, 148, 77, 0.15); color: #ff944d; border: 1px solid rgba(255, 148, 77, 0.3); }
+        .badge-inc { background-color: rgba(25, 170, 237, 0.15); color: #19aaed; border: 1px solid rgba(25, 170, 237, 0.3); }
+        .badge-bopf { background-color: rgba(77, 115, 174, 0.15); color: #8cb4f5; border: 1px solid rgba(77, 115, 174, 0.3); }
+        .badge-agp { background-color: rgba(59, 2, 201, 0.15); color: #8e66ff; border: 1px solid rgba(59, 2, 201, 0.3); }
+        .badge-aiudf { background-color: rgba(138, 179, 197, 0.15); color: #8ab3c5; border: 1px solid rgba(138, 179, 197, 0.3); }
+        .badge-rjrd { background-color: rgba(99, 235, 139, 0.15); color: #63eb8b; border: 1px solid rgba(99, 235, 139, 0.3); }
+        .badge-aitc { background-color: rgba(174, 190, 223, 0.15); color: #aebedf; border: 1px solid rgba(174, 190, 223, 0.3); }
+        .badge-other { background-color: rgba(107, 114, 128, 0.15); color: #9ca3af; border: 1px solid rgba(107, 114, 128, 0.3); }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <!-- HEADER MODULE -->
+        <div class="glass-panel header-section">
+            <div class="brand">
+                <i class="fa-solid fa-square-poll-vertical"></i>
+                <div>
+                    <h1>ASSAM ASSEMBLY ELECTION PORTAL</h1>
+                    <p>Analytical Infographics & Geographic Boundary Visualizer</p>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <a href="comparison.html" class="nav-action-btn" id="btn-compare-years">
+                    <i class="fa-solid fa-code-compare"></i>
+                    Compare 2021 vs 2026
+                </a>
+                <div style="width: 1px; height: 28px; background: rgba(255,255,255,0.08);"></div>
+                <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Year:</span>
+                <div class="toggle-group">
+                    <button class="toggle-btn active" id="year-btn-2026" onclick="switchYear('2026')">2026</button>
+                    <button class="toggle-btn" id="year-btn-2021" onclick="switchYear('2021')">2021</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- COALITION SEATING CHART PANEL -->
+        <div class="glass-panel seating-chart-container">
+            <div class="chart-header">
+                <span>Parliamentary Seating & Coalition Distribution (126 Seats)</span>
+                <span style="font-weight: 700; color: #ffffff;" id="seating-mark-govt">NDA: 102 | OPPOSITION: 24</span>
+            </div>
+            <div class="seating-bar-wrapper">
+                <div class="majority-marker"></div>
+                <div class="majority-label"><i class="fa-solid fa-award"></i> Majority: 64</div>
+                
+                <div class="seating-segment nda" id="seat-bar-nda" style="width: 81.0%;">NDA (102)</div>
+                <div class="seating-segment opp" id="seat-bar-opp" style="width: 19.0%;">OPP (24)</div>
+                <div class="seating-segment other" id="seat-bar-other" style="width: 0%;">OTH (0)</div>
+            </div>
+        </div>
+
+        <!-- THREE-COLUMN STATS MODULE -->
+        <div class="stats-grid">
+            <div class="glass-panel stat-card">
+                <label>Ruling Coalition (NDA)</label>
+                <div class="val" id="stat-nda">102</div>
+                <div class="sub" style="color: var(--accent-orange);" id="stat-nda-sub">
+                    <i class="fa-solid fa-shield-halved"></i> Supermajority (BJP + allies)
+                </div>
+            </div>
+            <div class="glass-panel stat-card">
+                <label> विपक्ष (Opposition)</label>
+                <div class="val" id="stat-opp">24</div>
+                <div class="sub" style="color: var(--accent-blue);" id="stat-opp-sub">
+                    <i class="fa-solid fa-triangle-exclamation"></i> fragmented alliance
+                </div>
+            </div>
+            <div class="glass-panel stat-card">
+                <label>Overall Turnout</label>
+                <div class="val" id="stat-turnout">85.96%</div>
+                <div class="sub" style="color: var(--accent-green);" id="stat-turnout-sub">
+                    <i class="fa-solid fa-arrow-trend-up"></i> State-wide voting percentage
+                </div>
+            </div>
+        </div>
+
+        <!-- WORKSPACE DOCK GRID -->
+        <div class="main-workspace">
+            
+            <!-- LEFT WORKSPACE: MAP MODULE -->
+            <div class="map-section">
+                <div class="glass-panel map-panel" style="padding: 0;">
+                    
+                    <!-- Map Controls Overlay -->
+                    <div class="map-controls-floating">
+                        <div class="toggle-group" style="background: rgba(9, 13, 22, 0.95);">
+                            <button class="toggle-btn active" id="btn-party" onclick="toggleViewMode('party')" style="font-size: 0.72rem; padding: 4px 10px;">Party</button>
+                            <button class="toggle-btn" id="btn-alliance" onclick="toggleViewMode('alliance')" style="font-size: 0.72rem; padding: 4px 10px;">Alliance</button>
+                        </div>
+                    </div>
+                    
+                    <div id="map-container"></div>
+                    
+                    <!-- Map Legend Overlay -->
+                    <div class="map-legend-overlay" id="map-legend">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- RIGHT WORKSPACE: ANALYTICS & GRID MODULE -->
+            <div class="glass-panel visual-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-circle-nodes"></i> Visual Analytics</h2>
+                </div>
+                
+                <div class="charts-row">
+                    <div class="chart-wrapper">
+                        <h3>Seat Share</h3>
+                        <div style="width: 100%; max-width: 130px; position: relative;">
+                            <canvas id="seatsChart" height="120"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <h3>Vote Share Efficiency</h3>
+                        <div style="width: 100%; height: 120px;">
+                            <canvas id="votesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- TABS CONTAINER -->
+                <div class="tab-header">
+                    <button class="tab-btn active" onclick="switchTab('constituencies')"><i class="fa-solid fa-list-ul"></i> Constituencies</button>
+                    <button class="tab-btn" onclick="switchTab('regions')"><i class="fa-solid fa-earth-asia"></i> Regional Sweeps</button>
+                    <button class="tab-btn" onclick="switchTab('contests')"><i class="fa-solid fa-bolt"></i> Key Contests</button>
+                </div>
+                
+                <!-- CONSTITUENCIES TAB CONTENT -->
+                <div id="tab-constituencies" class="tab-content active">
+                    <div class="filter-bar">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="table-search" placeholder="Search by name or number..." onkeyup="filterTable()">
+                        </div>
+                        <div class="filter-wrapper">
+                            <select id="filter-party" onchange="filterTable()">
+                                <option value="ALL">Parties</option>
+                                <option value="BJP">BJP</option>
+                                <option value="INC">INC</option>
+                                <option value="BOPF">BOPF</option>
+                                <option value="AGP">AGP</option>
+                                <option value="AIUDF">AIUDF</option>
+                                <option value="RJRD">RJRD</option>
+                                <option value="AITC">AITC</option>
+                            </select>
+                        </div>
+                        <div class="filter-wrapper">
+                            <select id="filter-region" onchange="filterTable()">
+                                <option value="ALL">Regions</option>
+                                <option value="Upper Assam">Upper Assam</option>
+                                <option value="Lower Assam">Lower Assam</option>
+                                <option value="Barak Valley">Barak Valley</option>
+                                <option value="Bodoland BTR">Bodoland BTR</option>
+                                <option value="Central Assam">Central Assam</option>
+                                <option value="Hills">Hills</option>
+                                <option value="North Brahmaputra / Sonitpur">North Brahmaputra</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="results-table" id="constituencies-table">
+                            <thead>
+                                <tr>
+                                    <th>AC</th>
+                                    <th>Constituency</th>
+                                    <th class="detailed-col">District</th>
+                                    <th>Region</th>
+                                    <th class="detailed-col">Elected Representative</th>
+                                    <th>Party</th>
+                                    <th class="detailed-col text-right">Turnout</th>
+                                    <th class="detailed-col text-right">Victory Margin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- REGIONS TAB CONTENT -->
+                <div id="tab-regions" class="tab-content">
+                    <div class="region-card-grid" id="regions-container">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- KEY CONTESTS TAB CONTENT -->
+                <div id="tab-contests" class="tab-content">
+                    <div class="featured-contests-grid" id="contests-container">
+                        
+                        <!-- Cliffhangers (Closest Margin) -->
+                        <div class="contest-category">
+                            <h3><i class="fa-solid fa-person-running" style="color: #f59e0b;"></i> Closest Cliffhangers</h3>
+                            <div id="cliffhanger-cards-container" style="display:flex; flex-direction:column; gap: 8px;">
+                                <!-- Filled by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Landslides (Highest Margin) -->
+                        <div class="contest-category">
+                            <h3><i class="fa-solid fa-mountain" style="color: #10b981;"></i> Major Landslides</h3>
+                            <div id="landslide-cards-container" style="display:flex; flex-direction:column; gap: 8px;">
+                                <!-- Filled by JS -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <div class="footer-note">
+            Assam Legislative Assembly Electoral Dashboard. Map coordinates matched via Leaflet S03 SVG transformation algorithms.
+        </div>
+
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="./Election_files/leaflet.js"></script>
+    <!-- Chart.js JS -->
+    <script src="./Election_files/chart.js"></script>
+    <!-- jQuery -->
+    <script src="./Election_files/jquery.min.js"></script>
+    <!-- GeoJSON boundary data -->
+    <script src="./Election_files/S03.js" type="text/javascript"></script>
+    <!-- Preprocessed data -->
+    <script src="./dashboard_data.js" type="text/javascript"></script>
+    
+    <script>
+        var viewMode = 'party'; // 'party' or 'alliance'
+        var activeYear = '2026';
+        var map;
+        var geojsonLayer;
+        var seatsChart;
+        var votesChart;
+        
+        // Dictionary for mapping AC No to data object
+        var acDataMap = {};
+        ELECTION_DATA.constituencies.forEach(function(c) {
+            acDataMap[c.ac_no] = c;
+        });
+
+        // Document ready trigger
+        $(document).ready(function() {
+            initMap();
+            buildLegend();
+            buildTable();
+            buildCharts();
+            buildRegions();
+            buildContests();
+        });
+
+        // Initialize Map Object
+        function initMap() {
+            map = L.map('map-container', {
+                center: [26.15, 92.95],
+                zoom: 7.0,
+                scrollWheelZoom: false,
+                doubleClickZoom: false,
+                zoomControl: true,
+                attributionControl: false
+            });
+            
+            renderMapLayer();
+        }
+
+        // Return color based on party or coalition
+        function getFeatureColor(acNo) {
+            var c = acDataMap[acNo];
+            if (!c) return '#333333';
+            
+            if (viewMode === 'party') {
+                return ELECTION_DATA.partyColors[c.party] || '#b3b3b3';
+            } else {
+                var ndaParties = ['BJP', 'AGP', 'BOPF', 'UPPL'];
+                if (ndaParties.indexOf(c.party) !== -1) {
+                    return '#ff944d'; // Glowing Orange for NDA
+                } else {
+                    return '#19aaed'; // Glowing Blue for UPA / Opposition
+                }
+            }
+        }
+
+        // Render Leaflet Vector Layer
+        function renderMapLayer() {
+            if (geojsonLayer) {
+                map.removeLayer(geojsonLayer);
+            }
+
+            geojsonLayer = L.geoJson(json_All_AC, {
+                style: function(feature) {
+                    var acNo = feature.properties.AC_NO;
+                    var strokeColor = '#060913';
+                    
+                    return {
+                        fillColor: getFeatureColor(acNo),
+                        fillOpacity: 0.8,
+                        color: strokeColor,
+                        weight: 1,
+                        opacity: 1
+                    };
+                },
+                onEachFeature: function(feature, layer) {
+                    var acNo = feature.properties.AC_NO;
+                    var c = acDataMap[acNo];
+                    
+                    if (c) {
+                        var popupContent = '';
+                        if (activeYear === '2026') {
+                            var votesStr = c.total_votes ? c.total_votes.toLocaleString() : 'N/A';
+                            var winnerVotesStr = c.winner_votes ? c.winner_votes.toLocaleString() : 'N/A';
+                            var runnerupVotesStr = c.runnerup_votes ? c.runnerup_votes.toLocaleString() : 'N/A';
+                            var marginStr = c.margin ? c.margin.toLocaleString() : 'N/A';
+                            
+                            popupContent = `
+                                <div class="popup-card" style="min-width: 210px;">
+                                    <h3>AC ${c.ac_no}: ${c.ac_name}</h3>
+                                    <div class="field"><label>District:</label> <span>${c.district || 'N/A'}</span></div>
+                                    <div class="field"><label>Region:</label> <span>${c.region}</span></div>
+                                    
+                                    <div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.08);">
+                                        <div class="field" style="font-weight: 700;"><label>Winner:</label> <span>${c.winner_candidate}</span></div>
+                                        <div class="field"><label>Party:</label> <span style="color:${ELECTION_DATA.partyColors[c.party]}; font-weight:700;">${c.party}</span></div>
+                                        <div class="field"><label>Votes:</label> <span>${winnerVotesStr} (${c.winner_pct}%)</span></div>
+                                    </div>
+                                    
+                                    <div style="margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.04);">
+                                        <div class="field" style="font-size: 0.75rem;"><label>Runner-up:</label> <span style="color: #cbd5e1;">${c.runnerup_candidate}</span></div>
+                                        <div class="field" style="font-size: 0.75rem;"><label>Party:</label> <span style="color: #94a3b8;">${c.runnerup_party}</span></div>
+                                        <div class="field" style="font-size: 0.75rem;"><label>Votes:</label> <span>${runnerupVotesStr} (${c.runnerup_pct}%)</span></div>
+                                    </div>
+                                    
+                                    <div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; font-weight: 700;">
+                                        <span style="color: #10b981;">Margin:</span>
+                                        <span style="color: #10b981;">${marginStr} (${c.margin_pct}%)</span>
+                                    </div>
+                                    <div class="field" style="font-size: 0.72rem; color: #6b7280; margin-top: 4px; border-top: 1px dashed rgba(255,255,255,0.04); padding-top: 4px;">
+                                        <label>Total Votes:</label> <span>${votesStr}</span>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            popupContent = `
+                                <div class="popup-card">
+                                    <h3>AC ${c.ac_no}: ${c.ac_name}</h3>
+                                    <div class="field"><label>Winning Party:</label> <span style="color:${ELECTION_DATA.partyColors[c.party]}">${c.party}</span></div>
+                                    <div class="field"><label>Region:</label> <span>${c.region}</span></div>
+                                    <div style="font-size: 0.72rem; color: #f59e0b; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; text-align: center;">
+                                        <i class="fa-solid fa-circle-info"></i> Candidate-level details available for 2026 only.
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        layer.bindPopup(popupContent, { closeButton: false, offset: L.point(0, -5) });
+                        
+                        layer.on('mouseover', function(e) {
+                            var l = e.target;
+                            l.setStyle({
+                                fillOpacity: 1.0,
+                                weight: 2.0,
+                                color: '#ffffff'
+                            });
+                            l.openPopup();
+                        });
+                        
+                        layer.on('mouseout', function(e) {
+                            geojsonLayer.resetStyle(e.target);
+                            e.target.closePopup();
+                        });
+
+                        layer.on('click', function() {
+                            scrollToConstituency(c.ac_no);
+                        });
+                    }
+                }
+            }).addTo(map);
+        }
+
+        // Build Table
+        function buildTable() {
+            var tbody = $('#table-body');
+            tbody.empty();
+            
+            ELECTION_DATA.constituencies.forEach(function(c) {
+                var partyClass = 'badge-' + c.party.toLowerCase();
+                if (['BJP','INC','BOPF','AGP','AIUDF','RJRD','AITC'].indexOf(c.party) === -1) {
+                    partyClass = 'badge-other';
+                }
+                
+                var votesStr = c.total_votes ? c.total_votes.toLocaleString() : 'N/A';
+                var districtStr = c.district || 'N/A';
+                var candidateStr = c.winner_candidate || 'N/A';
+                
+                // Formulate inline infographics progress bar
+                var marginBarHtml = 'N/A';
+                if (c.margin) {
+                    var barColor = ELECTION_DATA.partyColors[c.party] || '#9ca3af';
+                    marginBarHtml = `
+                        <div class="margin-bar-container">
+                            <span class="margin-bar-pct">${c.margin_pct}%</span>
+                            <div class="margin-bar-track">
+                                <div class="margin-bar-fill" style="width: ${c.margin_pct}%; background-color: ${barColor};"></div>
+                            </div>
+                            <span class="margin-bar-votes">(${c.margin.toLocaleString()})</span>
+                        </div>
+                    `;
+                }
+                
+                var row = `<tr id="row-ac-${c.ac_no}" onclick="focusConstituency(${c.ac_no})">
+                    <td style="font-weight:600;">${c.ac_no}</td>
+                    <td style="font-weight:600;">${c.ac_name}</td>
+                    <td class="detailed-col">${districtStr}</td>
+                    <td>${c.region}</td>
+                    <td class="detailed-col">${candidateStr}</td>
+                    <td><span class="badge ${partyClass}">${c.party}</span></td>
+                    <td class="detailed-col text-right">${votesStr}</td>
+                    <td class="detailed-col text-right">${marginBarHtml}</td>
+                </tr>`;
+                tbody.append(row);
+            });
+            
+            if (activeYear === '2021') {
+                $('.detailed-col').hide();
+            } else {
+                $('.detailed-col').show();
+            }
+        }
+
+        // Build Map Legend
+        function buildLegend() {
+            var container = $('#map-legend');
+            container.empty();
+
+            if (viewMode === 'party') {
+                var legendParties = ['BJP', 'INC', 'BOPF', 'AGP', 'AIUDF', 'RJRD', 'AITC'];
+                legendParties.forEach(function(p) {
+                    var color = ELECTION_DATA.partyColors[p];
+                    container.append(`
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: ${color}"></div>
+                            <span>${p}</span>
+                        </div>
+                    `);
+                });
+            } else {
+                container.append(`
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #ff944d"></div>
+                        <span>NDA (BJP + allies)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #19aaed"></div>
+                        <span>Opposition (INC, AIUDF, others)</span>
+                    </div>
+                `);
+            }
+        }
+
+        // Filter Table Rows
+        function filterTable() {
+            var searchVal = $('#table-search').val().toLowerCase();
+            var partyVal = $('#filter-party').val();
+            var regionVal = $('#filter-region').val();
+
+            ELECTION_DATA.constituencies.forEach(function(c) {
+                var row = $('#row-ac-' + c.ac_no);
+                
+                var matchSearch = c.ac_name.toLowerCase().indexOf(searchVal) !== -1 || 
+                                  String(c.ac_no).indexOf(searchVal) !== -1 ||
+                                  (c.winner_candidate && c.winner_candidate.toLowerCase().indexOf(searchVal) !== -1) ||
+                                  (c.district && c.district.toLowerCase().indexOf(searchVal) !== -1);
+                                  
+                var matchParty = (partyVal === 'ALL') || (c.party === partyVal);
+                var matchRegion = (regionVal === 'ALL') || (c.region === regionVal);
+
+                if (matchSearch && matchParty && matchRegion) {
+                    row.show();
+                } else {
+                    row.hide();
+                }
+            });
+        }
+
+        // Build Regional Swipe Panels
+        function buildRegions() {
+            var container = $('#regions-container');
+            container.empty();
+            
+            ELECTION_DATA.regionSummary.forEach(function(r) {
+                var breakdownHtml = '';
+                var sortedParties = Object.keys(r.partyWins).sort(function(a,b) {
+                    return r.partyWins[b] - r.partyWins[a];
+                });
+                
+                sortedParties.forEach(function(p) {
+                    var count = r.partyWins[p];
+                    var color = ELECTION_DATA.partyColors[p] || '#b3b3b3';
+                    breakdownHtml += '<span class="badge" style="background-color: rgba(' + hexToRgb(color) + ', 0.15); color: ' + color + '; border: 1px solid rgba(' + hexToRgb(color) + ', 0.3); margin: 2px;">' + p + ': ' + count + '</span>';
+                });
+                
+                var card = `<div class="region-card">
+                    <h4>${r.region}</h4>
+                    <p>Total seats in region: ${r.totalSeats}</p>
+                    <div class="region-breakdown">
+                        ${breakdownHtml}
+                    </div>
+                </div>`;
+                container.append(card);
+            });
+        }
+
+        // Parse key contests (Landslides & Cliffhangers)
+        function buildContests() {
+            var cliffhangerContainer = $('#cliffhanger-cards-container');
+            var landslideContainer = $('#landslide-cards-container');
+            cliffhangerContainer.empty();
+            landslideContainer.empty();
+
+            if (activeYear === '2021') {
+                cliffhangerContainer.append('<div style="font-size:0.78rem;color:var(--text-dim);text-align:center;padding:2rem;">Data is 2026-only</div>');
+                landslideContainer.append('<div style="font-size:0.78rem;color:var(--text-dim);text-align:center;padding:2rem;">Data is 2026-only</div>');
+                return;
+            }
+
+            // Create copies and filter out nulls
+            var validContests = ELECTION_DATA.constituencies.filter(c => c.margin);
+            
+            // Cliffhangers (sorted ascending)
+            var cliffhangers = [...validContests].sort((a,b) => a.margin - b.margin).slice(0, 4);
+            // Landslides (sorted descending)
+            var landslides = [...validContests].sort((a,b) => b.margin - a.margin).slice(0, 4);
+
+            cliffhangers.forEach(function(c) {
+                var pColor = ELECTION_DATA.partyColors[c.party];
+                var card = `
+                    <div class="contest-card" onclick="focusConstituency(${c.ac_no})">
+                        <div class="contest-card-header">
+                            <span>AC ${c.ac_no} ${c.ac_name}</span>
+                            <span class="contest-card-margin" style="background-color: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3);">+${c.margin.toLocaleString()} votes</span>
+                        </div>
+                        <div class="contest-card-details">
+                            <span>Winner: <strong>${c.winner_candidate}</strong> (${c.party})</span>
+                            <span style="color:var(--text-dim); font-size:0.7rem;">Runner-up: ${c.runnerup_candidate}</span>
+                        </div>
+                    </div>
+                `;
+                cliffhangerContainer.append(card);
+            });
+
+            landslides.forEach(function(c) {
+                var pColor = ELECTION_DATA.partyColors[c.party];
+                var card = `
+                    <div class="contest-card" onclick="focusConstituency(${c.ac_no})">
+                        <div class="contest-card-header">
+                            <span>AC ${c.ac_no} ${c.ac_name}</span>
+                            <span class="contest-card-margin" style="background-color: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3);">+${c.margin.toLocaleString()} (${c.margin_pct}%)</span>
+                        </div>
+                        <div class="contest-card-details">
+                            <span>Winner: <strong>${c.winner_candidate}</strong> (${c.party})</span>
+                            <span style="color:var(--text-dim); font-size:0.7rem;">Runner-up: ${c.runnerup_candidate}</span>
+                        </div>
+                    </div>
+                `;
+                landslideContainer.append(card);
+            });
+        }
+
+        // Helper to convert hex to rgb
+        function hexToRgb(hex) {
+            var c;
+            if(/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)){
+                c= hex.substring(1).split('');
+                if(c.length== 3){
+                    c= [c[0], c[0], c[1], c[1], c[2], c[2]];
+                }
+                c= '0x' + c.join('');
+                return [(c>>16)&255, (c>>8)&255, c&255].join(',');
+            }
+            return '107,114,128';
+        }
+
+        // Tab Switching
+        function switchTab(tabId) {
+            $('.tab-btn').removeClass('active');
+            $('.tab-content').removeClass('active');
+            
+            $('[onclick="switchTab(\'' + tabId + '\')"]').addClass('active');
+            $('#tab-' + tabId).addClass('active');
+        }
+
+        // Zoom map to bounds
+        function focusConstituency(acNo) {
+            geojsonLayer.eachLayer(function(layer) {
+                if (layer.feature.properties.AC_NO === acNo) {
+                    map.fitBounds(layer.getBounds(), { padding: [40, 40], maxZoom: 10 });
+                    layer.openPopup();
+                }
+            });
+        }
+
+        // Scroll table to row
+        function scrollToConstituency(acNo) {
+            var row = document.getElementById('row-ac-' + acNo);
+            if (row) {
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                $(row).css('background-color', 'rgba(25, 170, 237, 0.15)');
+                setTimeout(function() {
+                    $(row).css('background-color', '');
+                }, 1500);
+            }
+        }
+
+        // Toggle View Mode
+        function toggleViewMode(mode) {
+            viewMode = mode;
+            $('.map-controls-floating button').removeClass('active');
+            if (mode === 'party') {
+                $('#btn-party').addClass('active');
+            } else {
+                $('#btn-alliance').addClass('active');
+            }
+            
+            buildLegend();
+            renderMapLayer();
+            updateCharts();
+        }
+
+        // Switch Year Toggle logic
+        function switchYear(year) {
+            activeYear = year;
+            $('#year-btn-2026').removeClass('active');
+            $('#year-btn-2021').removeClass('active');
+            
+            if (year === '2026') {
+                $('#year-btn-2026').addClass('active');
+                
+                // Update stats module
+                $('#stat-nda').text('102');
+                $('#stat-nda-sub').html('<i class="fa-solid fa-shield-halved"></i> Supermajority (BJP + allies)');
+                $('#stat-opp').text('24');
+                $('#stat-opp-sub').html('<i class="fa-solid fa-triangle-exclamation"></i> Fragmented alliance');
+                $('#stat-turnout').text('85.96%');
+                
+                // Parliament Seating Bar updates
+                $('#seating-mark-govt').text('NDA: 102 | OPPOSITION: 24');
+                $('#seat-bar-nda').css('width', '81.0%').text('NDA (102)');
+                $('#seat-bar-opp').css('width', '19.0%').text('OPP (24)');
+                $('#seat-bar-other').css('width', '0%').text('');
+                
+                $('#map-banner').remove();
+                updateCurrentChartsToYear('2026');
+            } else {
+                $('#year-btn-2021').addClass('active');
+                
+                // Update stats module
+                $('#stat-nda').text('75');
+                $('#stat-nda-sub').html('<i class="fa-solid fa-check"></i> NDA Coalition Majority');
+                $('#stat-opp').text('50');
+                $('#stat-opp-sub').html('<i class="fa-solid fa-handshake"></i> Strong Joint Opposition');
+                $('#stat-turnout').text('82.42%');
+                
+                // Parliament Seating Bar updates
+                $('#seating-mark-govt').text('NDA: 75 | OPPOSITION: 50 | OTHER: 1');
+                $('#seat-bar-nda').css('width', '59.5%').text('NDA (75)');
+                $('#seat-bar-opp').css('width', '39.7%').text('OPP (50)');
+                $('#seat-bar-other').css('width', '0.8%').text('OTH (1)');
+                
+                if (!$('#map-banner').length) {
+                    $('#map-container').before('<div id="map-banner"><i class="fa-solid fa-triangle-exclamation"></i> <strong>Turnout Profile:</strong> Map paths show 2026 boundaries. Summary analytics match historical 2021 stats.</div>');
+                }
+                updateCurrentChartsToYear('2021');
+            }
+            
+            renderMapLayer();
+            buildTable();
+            buildContests();
+        }
+
+        // Build Charts
+        function buildCharts() {
+            var seatLabels = [];
+            var seatValues = [];
+            var seatColors = [];
+
+            if (viewMode === 'party') {
+                ELECTION_DATA.partySummary.forEach(function(p) {
+                    if (p.seats > 0) {
+                        seatLabels.push(p.party);
+                        seatValues.push(p.seats);
+                        seatColors.push(p.color);
+                    }
+                });
+            } else {
+                seatLabels = ['NDA', 'Opposition'];
+                seatValues = [102, 24];
+                seatColors = ['#ff944d', '#19aaed'];
+            }
+
+            var ctxSeats = document.getElementById('seatsChart').getContext('2d');
+            seatsChart = new Chart(ctxSeats, {
+                type: 'doughnut',
+                data: {
+                    labels: seatLabels,
+                    datasets: [{
+                        data: seatValues,
+                        backgroundColor: seatColors,
+                        borderWidth: 1,
+                        borderColor: '#060913'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Vote Share vs Seat Share
+            var voteLabels = [];
+            var voteSharePct = [];
+            var seatSharePct = [];
+            
+            var sortedParties = ELECTION_DATA.partySummary.filter(function(p) { return p.votes > 0; })
+                .sort(function(a,b) { return b.seats - a.seats; })
+                .slice(0, 5);
+
+            sortedParties.forEach(function(p) {
+                voteLabels.push(p.party);
+                voteSharePct.push(p.votePct);
+                seatSharePct.push((p.seats / 126) * 100);
+            });
+
+            var ctxVotes = document.getElementById('votesChart').getContext('2d');
+            votesChart = new Chart(ctxVotes, {
+                type: 'bar',
+                data: {
+                    labels: voteLabels,
+                    datasets: [
+                        {
+                            label: 'Votes %',
+                            data: voteSharePct,
+                            backgroundColor: 'rgba(25, 170, 237, 0.6)',
+                            borderColor: '#19aaed',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Seats %',
+                            data: seatSharePct,
+                            backgroundColor: 'rgba(255, 148, 77, 0.6)',
+                            borderColor: '#ff944d',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            ticks: { color: '#9ca3af', font: { family: 'Inter', size: 9 } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            ticks: { color: '#9ca3af', font: { family: 'Inter', size: 9 } },
+                            grid: { color: 'rgba(255,255,255,0.02)' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#f3f4f6',
+                                font: { size: 8, family: 'Inter' },
+                                boxWidth: 8
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Switch Chart Dataset
+        function updateCurrentChartsToYear(year) {
+            var seatLabels = [];
+            var seatValues = [];
+            var seatColors = [];
+            
+            if (year === '2026') {
+                if (viewMode === 'party') {
+                    ELECTION_DATA.partySummary.forEach(function(p) {
+                        if (p.seats > 0) {
+                            seatLabels.push(p.party);
+                            seatValues.push(p.seats);
+                            seatColors.push(p.color);
+                        }
+                    });
+                } else {
+                    seatLabels = ['NDA', 'Opposition'];
+                    seatValues = [102, 24];
+                    seatColors = ['#ff944d', '#19aaed'];
+                }
+                
+                var voteLabels = [];
+                var voteSharePct = [];
+                var seatSharePct = [];
+                var sortedParties = ELECTION_DATA.partySummary.filter(function(p) { return p.votes > 0; })
+                    .sort(function(a,b) { return b.seats - a.seats; })
+                    .slice(0, 5);
+                sortedParties.forEach(function(p) {
+                    voteLabels.push(p.party);
+                    voteSharePct.push(p.votePct);
+                    seatSharePct.push((p.seats / 126) * 100);
+                });
+                
+                votesChart.data.labels = voteLabels;
+                votesChart.data.datasets[0].data = voteSharePct;
+                votesChart.data.datasets[1].data = seatSharePct;
+                votesChart.update();
+            } else {
+                if (viewMode === 'party') {
+                    var hist = ELECTION_DATA.historicalComparison;
+                    hist.forEach(function(h) {
+                        if (h.seats2021 > 0) {
+                            seatLabels.push(h.party);
+                            seatValues.push(h.seats2021);
+                            seatColors.push(ELECTION_DATA.partyColors[h.party] || '#b3b3b3');
+                        }
+                    });
+                    // add CPM
+                    seatLabels.push('CPM');
+                    seatValues.push(1);
+                    seatColors.push('#FF1D15');
+                } else {
+                    seatLabels = ['NDA', 'Opposition'];
+                    seatValues = [75, 50]; 
+                    seatColors = ['#ff944d', '#19aaed'];
+                }
+                
+                var voteLabels = [];
+                var voteSharePct = [];
+                var seatSharePct = [];
+                var sortedHist = [...ELECTION_DATA.historicalComparison].sort(function(a,b) { return b.seats2021 - a.seats2021; }).slice(0, 5);
+                sortedHist.forEach(function(h) {
+                    voteLabels.push(h.party);
+                    voteSharePct.push(h.vote2021);
+                    seatSharePct.push((h.seats2021 / 126) * 100);
+                });
+                
+                votesChart.data.labels = voteLabels;
+                votesChart.data.datasets[0].data = voteSharePct;
+                votesChart.data.datasets[1].data = seatSharePct;
+                votesChart.update();
+            }
+            
+            seatsChart.data.labels = seatLabels;
+            seatsChart.data.datasets[0].data = seatValues;
+            seatsChart.data.datasets[0].backgroundColor = seatColors;
+            seatsChart.update();
+        }
+
+        // Re-update charts on viewMode toggles
+        function updateCharts() {
+            var seatLabels = [];
+            var seatValues = [];
+            var seatColors = [];
+
+            if (viewMode === 'party') {
+                if (activeYear === '2026') {
+                    ELECTION_DATA.partySummary.forEach(function(p) {
+                        if (p.seats > 0) {
+                            seatLabels.push(p.party);
+                            seatValues.push(p.seats);
+                            seatColors.push(p.color);
+                        }
+                    });
+                } else {
+                    var hist = ELECTION_DATA.historicalComparison;
+                    hist.forEach(function(h) {
+                        if (h.seats2021 > 0) {
+                            seatLabels.push(h.party);
+                            seatValues.push(h.seats2021);
+                            seatColors.push(ELECTION_DATA.partyColors[h.party] || '#b3b3b3');
+                        }
+                    });
+                    seatLabels.push('CPM');
+                    seatValues.push(1);
+                    seatColors.push('#FF1D15');
+                }
+            } else {
+                seatLabels = ['NDA', 'Opposition'];
+                if (activeYear === '2026') {
+                    seatValues = [102, 24];
+                } else {
+                    seatValues = [75, 50];
+                }
+                seatColors = ['#ff944d', '#19aaed'];
+            }
+
+            seatsChart.data.labels = seatLabels;
+            seatsChart.data.datasets[0].data = seatValues;
+            seatsChart.data.datasets[0].backgroundColor = seatColors;
+            seatsChart.update();
+        }
+    </script>
+</body>
+</html>
+
